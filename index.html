@@ -188,6 +188,15 @@
   .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
   .btn small{font-size:10.5px;font-weight:700;opacity:.7}
 
+  /* cross-promo */
+  .promo{margin:0 0 14px}
+  .promo a{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:.18s}
+  .promo a:hover{border-color:rgba(216,178,106,.4);background:var(--card-2)}
+  .promo-tag{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--gold)}
+  .promo-title{font-size:13.5px;font-weight:800;color:var(--ink)}
+  .promo-sub{font-size:11.5px;color:var(--muted-2);margin-left:auto}
+  @media(max-width:640px){.promo-sub{margin-left:0;width:100%}}
+
   footer{padding:26px 0 46px;color:var(--muted-2);font-size:11.5px;line-height:1.7}
   footer a{border-bottom:1px solid rgba(255,255,255,.12)}
   .footer-in{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
@@ -195,7 +204,7 @@
 
   @media print{
     body{background:#fff;color:#000}
-    .top,.tabs,.cta-actions{display:none}
+    .top,.tabs,.cta-actions,.promo{display:none}
     .panel{display:block!important}
     .card{box-shadow:none;border-color:#ccc;background:#fff;color:#000}
   }
@@ -342,6 +351,15 @@
     </div>
   </section>
 
+  <!-- cross-promo: divfire AI compliance kit -->
+  <section class="promo" aria-label="divfire AI compliance kit">
+    <a href="https://kailyrich.gumroad.com/l/ai-compliance-kit" target="_blank" rel="noopener">
+      <span class="promo-tag" data-i18n="promoTag">NEW · 사업자용</span>
+      <span class="promo-title" data-i18n="promoTitle">한국 AI 기본법 + EU AI Act 컴플라이언스 키트</span>
+      <span class="promo-sub" data-i18n="promoSub">복붙 템플릿 15종 · 엑셀 체크리스트 · Gumroad $39 ↗</span>
+    </a>
+  </section>
+
   <footer>
     <div class="footer-in">
       <span data-i18n="footerNote">© 2026 divfire · 계산 결과는 입력한 가정에 따른 추정치이며, 투자 권유가 아닙니다.</span>
@@ -473,6 +491,9 @@ window.DivfireCalc = (function () {
       ctaTitle: "이 계산기는 <span>책 한 권</span>에서 시작됐습니다",
       ctaBody: "《월급의 노예에서 시간의 주인으로》는 성공한 뒤의 회고가 아니라, 지금 진행 중인 기록입니다. 월급이 자산으로 바뀌는 구조, 4% 인출 법칙의 함정, 퇴직연금 네 계좌의 인출 순서까지 숫자로 다룹니다.",
       btnBook: "책 보기", btnYt: "유튜브", btnBlog: "블로그",
+      promoTag: "NEW · 사업자용",
+      promoTitle: "한국 AI 기본법 + EU AI Act 컴플라이언스 키트",
+      promoSub: "복붙 템플릿 15종 · 엑셀 체크리스트 · Gumroad $39",
       footerNote: "© 2026 divfire · 계산 결과는 입력한 가정에 따른 추정치이며, 투자 권유가 아닙니다.",
       footerFree: "무료 · 광고 없음 · 설치 없음",
       footerPickle: "이 계산기·콘텐츠를 함께 만드는 AI 비서 · 피클 시작하기 →",
@@ -527,6 +548,9 @@ window.DivfireCalc = (function () {
       ctaTitle: "This calculator started as <span>one book</span>",
       ctaBody: "From Paycheck Prisoner to Owner of Time is not a memoir from the finish line. It is a record in progress: how a paycheck becomes assets, why the 4% rule is a starting point, and how to withdraw from four accounts in the right order.",
       btnBook: "Get the book", btnYt: "YouTube", btnBlog: "Blog",
+      promoTag: "NEW · FOR TEAMS",
+      promoTitle: "EU AI Act + Korea AI Basic Act Compliance Kit",
+      promoSub: "15 copy-paste templates · Excel checklist · $39 on Gumroad",
       footerNote: "© 2026 divfire · Estimates based on your assumptions. Not investment advice.",
       footerFree: "Free · No ads · No install",
       footerPickle: "Built & automated with Pickle AI · Try Pickle →",
