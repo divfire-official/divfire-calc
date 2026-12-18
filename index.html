@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>divfire 계산기 — 은퇴자금 고갈 · 배당 눈덩이 · 하루 습관의 미래</title>
+<meta name="description" content="내 은퇴자금이 몇 살에 바닥나는지, 배당을 재투자하면 매달 얼마가 들어오는지 30초 만에 확인하는 무료 계산기. divfire — 월급의 노예에서 시간의 주인으로.">
+<meta name="theme-color" content="#0A1120">
+<meta property="og:title" content="내 은퇴자금은 몇 살에 바닥날까 — divfire 계산기">
+<meta property="og:description" content="은퇴자금 고갈 시뮬레이션 · 배당 눈덩이(DRIP) · 하루 습관의 미래가치를 한 화면에서.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A1120'/%3E%3Cpath d='M14 44c8-2 12-9 14-18 2 9 6 14 14 16' fill='none' stroke='%23D8B26A' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='22' r='4' fill='%23D8B26A'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --navy:#0A1120;
+    --navy-2:#0E1729;
+    --card:#111C2F;
+    --card-2:#152238;
+    --gold:#D8B26A;
+    --gold-soft:#F4DFAE;
+    --gold-dim:rgba(216,178,106,.30);
+    --line:rgba(216,178,106,.14);
+    --ink:#EEEAF3;
+    --muted:#98A3B8;
+    --muted-2:#6E7B92;
+    --red:#E06A55;
+    --green:#5FC3A2;
+    --radius:18px;
+    --font:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:
+      radial-gradient(900px 520px at 78% -8%, rgba(216,178,106,.10), transparent 60%),
+      radial-gradient(700px 480px at -10% 12%, rgba(72,110,180,.12), transparent 60%),
+      var(--navy);
+    color:var(--ink);
+    font-family:var(--font);
+    font-size:16px;
+    line-height:1.6;
+    letter-spacing:-0.01em;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p,ul{margin:0}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+  .num,input{font-variant-numeric:tabular-nums}
+
+  /* ---------- top bar ---------- */
+  .top{position:sticky;top:0;z-index:50;background:rgba(10,17,32,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(216,178,106,.10)}
+  .top-in{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .brand{display:flex;align-items:baseline;gap:8px;font-weight:800;letter-spacing:.02em}
+  .brand b{font-size:19px;color:var(--gold-soft)}
+  .brand span{font-size:11px;color:var(--muted-2);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  @media(max-width:480px){.brand span{display:none}}
+  .lang{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02)}
+  .lang button{padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+  .lang button[aria-pressed="true"]{background:var(--gold);color:#20180A}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 26px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);opacity:.9}
+  .hero h1{margin-top:14px;font-size:clamp(30px,6.4vw,54px);line-height:1.16;font-weight:800;letter-spacing:-0.03em}
+  .hero h1 em{font-style:normal;color:var(--gold-soft);
+    background:linear-gradient(180deg,transparent 76%,rgba(216,178,106,.26) 76%,rgba(216,178,106,.26) 94%,transparent 94%);
+    padding-bottom:2px}
+  .lede{margin-top:18px;max-width:620px;color:var(--muted);font-size:15.5px}
+  .lede strong{color:var(--ink);font-weight:700}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{display:flex;align-items:center;gap:9px;white-space:nowrap;padding:11px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--muted);font-size:13.5px;font-weight:700;transition:.18s}
+  .tabs button .n{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted-2)}
+  .tabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(216,178,106,.18),rgba(216,178,106,.06));border-color:rgba(216,178,106,.5);color:var(--gold-soft)}
+  .tabs button[aria-selected="true"] .n{color:var(--gold)}
+
+  /* ---------- panels ---------- */
+  .panel{display:none;padding:18px 0 10px;animation:fade .28s ease}
+  .panel[data-active="true"]{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,var(--card),var(--card-2));box-shadow:0 20px 48px -30px rgba(0,0,0,.9)}
+  .card.plain{background:rgba(255,255,255,.02)}
+
+  /* verdict */
+  .verdict{padding:22px 22px 20px;position:relative;overflow:hidden;border-left:2px solid var(--gold)}
+  .verdict::after{content:"";position:absolute;inset:auto -20% -70% 40%;height:180px;background:radial-gradient(closest-side,rgba(216,178,106,.16),transparent);pointer-events:none}
+  .vlabel{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);opacity:.85}
+  .vmain{margin-top:10px;font-size:clamp(20px,3.6vw,30px);line-height:1.3;font-weight:800;letter-spacing:-0.02em}
+  .vmain b{color:var(--gold-soft)}
+  .vmain .bad{color:var(--red)}
+  .vsub{margin-top:10px;color:var(--muted);font-size:14px;max-width:760px}
+  .vsub b{color:var(--ink);font-weight:700}
+
+  /* layout */
+  .layout{display:grid;gap:16px;margin-top:16px}
+  @media(max-width:899px){
+    .layout .inputs{order:-1}
+  }
+  @media(min-width:900px){
+    .layout{grid-template-columns:352px minmax(0,1fr);grid-template-areas:"inputs viz";align-items:start}
+    .inputs{grid-area:inputs}
+    .viz{grid-area:viz}
+  }
+
+  /* inputs */
+  .inputs{padding:18px}
+  .inputs h2{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+  .field{padding:11px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .field:first-of-type{border-top:0;padding-top:2px}
+  .field-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .field label{font-size:13.5px;font-weight:600;color:var(--muted);flex:1 1 auto;min-width:0}
+  .field .unit{font-size:11.5px;color:var(--muted-2);margin-left:4px;font-weight:500}
+  .field .val{display:flex;align-items:baseline;gap:2px}
+  .field input[type="text"]{
+    width:auto;min-width:60px;max-width:170px;text-align:right;background:transparent;border:0;border-bottom:1px dashed rgba(216,178,106,.28);
+    color:var(--gold-soft);font-size:16px;font-weight:800;padding:1px 2px;border-radius:0;letter-spacing:-0.01em;
+  }
+  .field input[type="text"]:focus{outline:none;border-bottom-color:var(--gold);background:rgba(216,178,106,.06)}
+  .field input[type="range"]{
+    -webkit-appearance:none;appearance:none;width:100%;height:22px;margin:6px 0 0;background:transparent;cursor:pointer;
+  }
+  .field input[type="range"]::-webkit-slider-runnable-track{height:3px;border-radius:99px;
+    background:linear-gradient(90deg,var(--gold) 0 var(--p,0%),rgba(255,255,255,.10) var(--p,0%) 100%)}
+  .field input[type="range"]::-moz-range-track{height:3px;border-radius:99px;
+    background:linear-gradient(90deg,var(--gold) 0 var(--p,0%),rgba(255,255,255,.10) var(--p,0%) 100%)}
+  .field input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(216,178,106,.14)}
+  .field input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--gold)}
+  .field input[type="range"]:focus-visible{outline:2px solid rgba(216,178,106,.5);outline-offset:4px;border-radius:99px}
+  .hint{font-size:11.5px;color:var(--muted-2);margin-top:2px}
+
+  /* viz */
+  .viz{padding:18px 18px 16px}
+  .viz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .viz-head h2{font-size:14px;font-weight:800;color:var(--ink)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:2px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--gold)}
+  .legend i.dash{background:none;border-top:1px dashed var(--muted)}
+  .chart{position:relative;height:270px;margin-top:6px}
+  @media(min-width:900px){.chart{height:300px}}
+  .chart svg{display:block;width:100%;height:100%}
+  .tip{position:absolute;pointer-events:none;transform:translate(-50%,-120%);background:#060C17;border:1px solid rgba(216,178,106,.35);border-radius:10px;padding:7px 10px;font-size:11.5px;line-height:1.35;color:var(--ink);white-space:nowrap;opacity:0;transition:opacity .12s;z-index:2}
+  .tip[data-show="true"]{opacity:1}
+  .tip b{color:var(--gold-soft);font-weight:800}
+
+  .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  @media(min-width:640px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .metric{padding:12px 12px 11px;border:1px solid rgba(255,255,255,.06);border-radius:12px;background:rgba(255,255,255,.02)}
+  .metric .k{font-size:11px;color:var(--muted-2);font-weight:700;letter-spacing:.02em}
+  .metric .v{margin-top:4px;font-size:16px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;overflow-wrap:anywhere}
+  .metric .v.gold{color:var(--gold-soft)}
+  .metric .v.red{color:var(--red)}
+  .metric .s{font-size:11px;color:var(--muted-2);margin-top:2px;overflow-wrap:anywhere}
+  .assume{margin-top:14px;font-size:11.5px;color:var(--muted-2);line-height:1.6}
+
+  /* compare bars */
+  .bars{margin-top:16px;display:grid;gap:10px}
+  .bar-row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+  .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .bar > span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold-soft))}
+  .bar.dim > span{background:linear-gradient(90deg,#3E5C7A,#547AA0)}
+  .bar-val{font-size:11.5px;color:var(--ink);font-weight:700;margin-left:6px}
+
+  /* milestone cards */
+  .miles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+  @media(max-width:560px){.miles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .mile{padding:10px 8px;text-align:center;border:1px solid rgba(255,255,255,.06);border-radius:11px;background:rgba(255,255,255,.02)}
+  .mile .y{font-size:10.5px;color:var(--muted-2);font-weight:700}
+  .mile .a{margin-top:3px;font-size:13.5px;font-weight:800;color:var(--gold-soft);letter-spacing:-0.02em}
+
+  /* CTA */
+  .cta{margin:44px 0 10px;padding:28px 22px;border:1px solid var(--line);border-radius:var(--radius);background:
+      linear-gradient(180deg,rgba(216,178,106,.08),rgba(216,178,106,.02)),var(--card);
+      display:grid;gap:20px}
+  @media(min-width:820px){.cta{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:34px 32px}}
+  .cta h2{font-size:clamp(20px,3vw,26px);font-weight:800;letter-spacing:-0.02em;line-height:1.3}
+  .cta h2 span{color:var(--gold-soft)}
+  .cta p{margin-top:10px;color:var(--muted);font-size:14px;max-width:560px}
+  .cta-actions{display:flex;flex-wrap:wrap;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;font-size:13.5px;font-weight:800;border:1px solid rgba(216,178,106,.4);color:var(--gold-soft);background:rgba(216,178,106,.08);transition:.18s}
+  .btn:hover{background:rgba(216,178,106,.16)}
+  .btn.solid{background:var(--gold);color:#20180A;border-color:var(--gold)}
+  .btn.solid:hover{filter:brightness(1.06)}
+  .btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+  .btn small{font-size:10.5px;font-weight:700;opacity:.7}
+
+  footer{padding:26px 0 46px;color:var(--muted-2);font-size:11.5px;line-height:1.7}
+  footer a{border-bottom:1px solid rgba(255,255,255,.12)}
+  .footer-in{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+
+  @media print{
+    body{background:#fff;color:#000}
+    .top,.tabs,.cta-actions{display:none}
+    .panel{display:block!important}
+    .card{box-shadow:none;border-color:#ccc;background:#fff;color:#000}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body id="top">
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><b>divfire</b><span data-i18n="brandTag">월급의 노예에서 시간의 주인으로</span></a>
+    <div class="lang" role="group" aria-label="Language / 언어">
+      <button type="button" data-lang="kr" aria-pressed="true">한국어</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <noscript>
+    <p style="padding:16px;border:1px solid rgba(216,178,106,.4);border-radius:12px;margin-top:16px;color:#F4DFAE">
+      이 계산기는 브라우저에서 바로 계산됩니다. JavaScript를 켜면 숫자가 나타납니다. / This calculator runs in your browser. Enable JavaScript to see your numbers.
+    </p>
+  </noscript>
+
+  <section class="hero">
+    <p class="eyebrow" data-i18n="eyebrow">무료 계산기 · divfire</p>
+    <h1 data-i18n-html="heroTitle">내 은퇴자금은<br><em>몇 살에 바닥날까</em></h1>
+    <p class="lede" data-i18n-html="lede">숫자 몇 개만 넣으면 보입니다. <strong>은퇴자금이 몇 살에 0원이 되는지</strong>, 배당을 재투자하면 <strong>매달 얼마가 들어오는지</strong>, 그리고 하루 커피 한 잔이 30년 뒤 무엇이 되는지.</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="계산기 선택">
+    <button type="button" role="tab" id="tab-ret" aria-controls="panel-ret" aria-selected="true" data-tab="ret"><span class="n">01</span><span data-i18n="tabRet">은퇴자금 고갈</span></button>
+    <button type="button" role="tab" id="tab-div" aria-controls="panel-div" aria-selected="false" tabindex="-1" data-tab="div"><span class="n">02</span><span data-i18n="tabDiv">배당 눈덩이</span></button>
+    <button type="button" role="tab" id="tab-hab" aria-controls="panel-hab" aria-selected="false" tabindex="-1" data-tab="hab"><span class="n">03</span><span data-i18n="tabHab">하루 습관의 미래</span></button>
+  </nav>
+
+  <!-- ================= TAB 1 : RETIREMENT ================= -->
+  <section class="panel" id="panel-ret" role="tabpanel" aria-labelledby="tab-ret" data-active="true">
+    <div class="card verdict">
+      <p class="vlabel" data-i18n="vlabel">결과</p>
+      <p class="vmain" id="ret-verdict" aria-live="polite"></p>
+      <p class="vsub" id="ret-sub"></p>
+    </div>
+
+    <div class="layout">
+      <div class="card viz">
+        <div class="viz-head">
+          <h2 data-i18n="chartRet">자산 잔액 추이</h2>
+          <div class="legend">
+            <span><i></i><span data-i18n="legAsset">자산</span></span>
+            <span><i class="dash"></i><span data-i18n="legRetire">은퇴</span></span>
+          </div>
+        </div>
+        <div class="chart" id="ret-chart"></div>
+        <div class="metrics" id="ret-metrics"></div>
+        <div class="bars" id="ret-bars"></div>
+        <p class="assume" data-i18n="asRet">매월 복리로 계산합니다. 은퇴 전에는 월 저축액을 더하고, 은퇴 후에는 물가상승률을 반영한 생활비를 뺍니다. 세금·수수료·연금 수령 규칙은 포함하지 않습니다.</p>
+      </div>
+
+      <div class="card inputs">
+        <h2 data-i18n="inputsTitle">내 조건</h2>
+        <div id="ret-fields"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 : DIVIDEND ================= -->
+  <section class="panel" id="panel-div" role="tabpanel" aria-labelledby="tab-div" data-active="false">
+    <div class="card verdict">
+      <p class="vlabel" data-i18n="vlabel2">결과</p>
+      <p class="vmain" id="div-verdict" aria-live="polite"></p>
+      <p class="vsub" id="div-sub"></p>
+    </div>
+
+    <div class="layout">
+      <div class="card viz">
+        <div class="viz-head">
+          <h2 data-i18n="chartDiv">월 배당금 추이</h2>
+          <div class="legend">
+            <span><i></i><span data-i18n="legIncome">세후 월 배당</span></span>
+          </div>
+        </div>
+        <div class="chart" id="div-chart"></div>
+        <div class="metrics" id="div-metrics"></div>
+        <div class="miles" id="div-miles"></div>
+        <p class="assume" data-i18n="asDiv">배당금은 매년 배당성장률만큼 늘고, 주가는 주가상승률만큼 오릅니다. 재투자를 켜면 세후 배당이 다시 주식이 됩니다. 배당 삭감·종목 교체·수수료는 반영하지 않습니다.</p>
+      </div>
+
+      <div class="card inputs">
+        <h2 data-i18n="inputsTitle">내 조건</h2>
+        <div id="div-fields"></div>
+        <label class="field" style="border-top:1px solid rgba(255,255,255,.05);margin-top:6px">
+          <span class="field-top">
+            <span><span data-i18n="fDrip">배당 재투자</span></span>
+            <span class="val"><input type="checkbox" id="div-drip" style="width:18px;height:18px;accent-color:#D8B26A"></span>
+          </span>
+          <span class="hint" data-i18n="hintDrip">받은 배당으로 다시 사면 복리가 붙습니다</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3 : HABITS ================= -->
+  <section class="panel" id="panel-hab" role="tabpanel" aria-labelledby="tab-hab" data-active="false">
+    <div class="card verdict">
+      <p class="vlabel" data-i18n="vlabel3">결과</p>
+      <p class="vmain" id="hab-verdict" aria-live="polite"></p>
+      <p class="vsub" id="hab-sub"></p>
+    </div>
+
+    <div class="layout">
+      <div class="card viz">
+        <div class="viz-head">
+          <h2 data-i18n="chartHab">시간이 만드는 차이</h2>
+          <div class="legend">
+            <span><i></i><span data-i18n="legInvest">투자했을 때</span></span>
+            <span><i class="dash"></i><span data-i18n="legSave">그냥 모았을 때</span></span>
+          </div>
+        </div>
+        <div class="chart" id="hab-chart"></div>
+        <div class="metrics" id="hab-metrics"></div>
+        <div class="miles" id="hab-miles"></div>
+        <p class="assume" data-i18n="asHab">하루 금액 × 365 ÷ 12를 매달 넣는다고 가정하고 매월 복리로 계산합니다. 물가상승률은 반영하지 않았습니다.</p>
+      </div>
+
+      <div class="card inputs">
+        <h2 data-i18n="inputsTitle">내 조건</h2>
+        <div id="hab-fields"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta">
+    <div>
+      <h2 data-i18n-html="ctaTitle">이 계산기는 <span>책 한 권</span>에서 시작됐습니다</h2>
+      <p data-i18n="ctaBody">《월급의 노예에서 시간의 주인으로》는 성공한 뒤의 회고가 아니라, 지금 진행 중인 기록입니다. 월급이 자산으로 바뀌는 구조, 4% 인출 법칙의 함정, 퇴직연금 네 계좌의 인출 순서까지 숫자로 다룹니다.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn solid" id="cta-book" href="#" data-i18n="btnBook">책 보기</a>
+      <a class="btn" id="cta-yt" href="#" target="_blank" rel="noopener" data-i18n="btnYt">유튜브</a>
+      <a class="btn" id="cta-blog" href="#" target="_blank" rel="noopener" data-i18n="btnBlog">블로그</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-in">
+      <span data-i18n="footerNote">© 2026 divfire · 계산 결과는 입력한 가정에 따른 추정치이며, 투자 권유가 아닙니다.</span>
+      <span data-i18n="footerFree">무료 · 광고 없음 · 설치 없음</span>
+    </div>
+  </footer>
+</main>
+
+<!-- ================= 계산 엔진 (순수 함수, DOM 없음) ================= -->
+<script>
+window.DivfireCalc = (function () {
+  "use strict";
+
+  /* 월 복리로 은퇴자금 고갈 시뮬레이션 */
+  function simRetire(o) {
+    var startAge = o.age, retAge = o.retireAge, endAge = Math.max(o.life || 100, startAge + 1);
+    var mr = Math.pow(1 + o.ret / 100, 1 / 12) - 1;
+    var bal = o.nest, save = o.save || 0;
+    var points = [{ x: startAge, y: bal }];
+    var dep = null, runout = null, retireBal = null;
+    var totalMonths = Math.round((endAge - startAge) * 12);
+    for (var m = 1; m <= totalMonths; m++) {
+      var age = startAge + m / 12;
+      if (bal > 0) bal = bal * (1 + mr);
+      if (age < retAge) {
+        bal += save;
+      } else {
+        if (retireBal === null) retireBal = bal;
+        var k = Math.floor(age - retAge);
+        bal -= o.spend * Math.pow(1 + o.infl / 100, k);
+      }
+      if (bal <= 0) {
+        bal = 0;
+        if (dep === null) {
+          dep = age;
+          var ry = Math.floor(age), rm = Math.round((age - Math.floor(age)) * 12);
+          if (rm >= 12) { ry += 1; rm = 0; }
+          runout = { age: age, year: ry, month: rm };
+        }
+      }
+      if (m % 12 === 0) points.push({ x: Math.round(age), y: Math.max(0, bal) });
+    }
+    if (retireBal === null) retireBal = o.nest;
+    var years = Math.max(0, retAge - startAge);
+    var firstYearSpend = o.spend * 12 * Math.pow(1 + o.infl / 100, years);
+    var need = firstYearSpend / 0.04;
+    var swrMonthly = retireBal * 0.04 / 12;
+    var spendMonthlyAtRetire = firstYearSpend / 12;
+    return {
+      points: points, dep: dep, runout: runout, endBal: bal,
+      retireBal: retireBal, firstYearSpend: firstYearSpend, spendMonthlyAtRetire: spendMonthlyAtRetire,
+      need: need, gap: need - retireBal, swrMonthly: swrMonthly,
+      coverage: spendMonthlyAtRetire > 0 ? swrMonthly / spendMonthlyAtRetire : 0,
+      yearsLasted: dep === null ? (endAge - retAge) : (dep - retAge)
+    };
+  }
+
+  /* 배당 눈덩이: 연 단위, 배당은 세후 재투자 */
+  function simDividend(o) {
+    var years = 30, tax = o.tax / 100;
+    var assets = o.capital, invested = o.capital;
+    var rows = [], drip = o.drip !== false;
+    for (var y = 0; y <= years; y++) {
+      var begin = assets;
+      var yieldNow = (o.y0 / 100) * Math.pow((1 + o.g / 100) / (1 + o.p / 100), y);
+      var divGross = begin * yieldNow;
+      var net = divGross * (1 - tax);
+      var contribution = y === 0 ? 0 : o.monthly * 12;
+      var priceGain = (begin + contribution) * (o.p / 100);
+      assets = begin + contribution + priceGain + (drip ? net : 0);
+      invested += contribution;
+      rows.push({
+        year: y, monthly: net / 12, monthlyGross: divGross / 12,
+        yoc: invested > 0 ? divGross / invested : 0,
+        assets: assets, divGross: divGross, invested: invested
+      });
+    }
+    return { rows: rows, at: function (y) { return rows[Math.min(y, years)]; } };
+  }
+
+  /* 하루 습관의 미래가치 */
+  function simHabit(o) {
+    var mr = Math.pow(1 + o.ret / 100, 1 / 12) - 1;
+    var monthly = o.daily * 365 / 12;
+    var bal = 0, saved = 0, rows = [];
+    for (var y = 1; y <= 50; y++) {
+      for (var m = 0; m < 12; m++) { bal = bal * (1 + mr) + monthly; saved += monthly; }
+      rows.push({ year: y, bal: bal, saved: saved, gain: bal - saved });
+    }
+    return { rows: rows, at: function (y) { return rows[Math.min(Math.max(1, y), 50) - 1]; } };
+  }
+
+  return { simRetire: simRetire, simDividend: simDividend, simHabit: simHabit };
+})();
+</script>
+
+<!-- ================= UI ================= -->
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var C = window.DivfireCalc;
+
+  /* ---- 실제 링크로 교체할 곳 (판매 page URL이 나오면 여기에) ---- */
+  var LINKS = {
+    bookKR: "",   // 유페이퍼·크몽 승인 전까지 비움
+    bookEN: "https://kailyrich.gumroad.com/l/owner-of-time",   // Gumroad 영문 전자책
+    youtube: "https://www.youtube.com/channel/UCJPnDz6Hhuy37nTVGFkhw",
+    blog: "https://divfire.tistory.com"
+  };
+
+  var I18N = {
+    kr: {
+      brandTag: "월급의 노예에서 시간의 주인으로",
+      eyebrow: "무료 계산기 · divfire",
+      heroTitle: "내 은퇴자금은<br><em>몇 살에 바닥날까</em>",
+      lede: "숫자 몇 개만 넣으면 보입니다. <strong>은퇴자금이 몇 살에 0원이 되는지</strong>, 배당을 재투자하면 <strong>매달 얼마가 들어오는지</strong>, 그리고 하루 커피 한 잔이 30년 뒤 무엇이 되는지.",
+      tabRet: "은퇴자금 고갈", tabDiv: "배당 눈덩이", tabHab: "하루 습관의 미래",
+      vlabel: "당신의 숫자", vlabel2: "30년 뒤의 월급", vlabel3: "하루의 가격",
+      chartRet: "자산 잔액 추이", legAsset: "자산", legRetire: "은퇴",
+      chartDiv: "월 배당금 추이", legIncome: "세후 월 배당",
+      chartHab: "시간이 만드는 차이", legInvest: "투자했을 때", legSave: "그냥 모았을 때",
+      inputsTitle: "내 조건",
+      asRet: "매월 복리로 계산합니다. 은퇴 전에는 월 저축액을 더하고, 은퇴 후에는 물가상승률을 반영한 생활비를 뺍니다. 세금·수수료·연금 수령 규칙은 포함하지 않습니다.",
+      asDiv: "배당금은 매년 배당성장률만큼 늘고, 주가는 주가상승률만큼 오릅니다. 재투자를 켜면 세후 배당이 다시 주식이 됩니다. 배당 삭감·종목 교체·수수료는 반영하지 않습니다.",
+      asHab: "하루 금액 × 365 ÷ 12를 매달 넣는다고 가정하고 매월 복리로 계산합니다. 물가상승률은 반영하지 않았습니다.",
+      ctaTitle: "이 계산기는 <span>책 한 권</span>에서 시작됐습니다",
+      ctaBody: "《월급의 노예에서 시간의 주인으로》는 성공한 뒤의 회고가 아니라, 지금 진행 중인 기록입니다. 월급이 자산으로 바뀌는 구조, 4% 인출 법칙의 함정, 퇴직연금 네 계좌의 인출 순서까지 숫자로 다룹니다.",
+      btnBook: "책 보기", btnYt: "유튜브", btnBlog: "블로그",
+      footerNote: "© 2026 divfire · 계산 결과는 입력한 가정에 따른 추정치이며, 투자 권유가 아닙니다.",
+      footerFree: "무료 · 광고 없음 · 설치 없음",
+      soon: "준비 중",
+      fAge: "현재 나이", fRetireAge: "은퇴 나이", fNest: "현재 자산", fSave: "월 저축액", fSpend: "월 생활비",
+      fRet: "기대수익률", fInfl: "물가상승률", fLife: "기대수명",
+      fCapital: "초기 자본", fMonthly: "월 추가 투자", fYield: "현재 배당수익률",
+      fGrowth: "배당성장률", fPrice: "주가상승률", fTax: "배당소득세율",
+      fDaily: "하루 금액", fYears: "기간", fDrip: "배당 재투자",
+      hintDrip: "받은 배당으로 다시 사면 복리가 붙습니다",
+      hintAge: "시뮬레이션 시작점", hintRetireAge: "월급이 멈추는 나이",
+      hintNest: "예금·주식·연금을 합친 금융자산", hintSave: "은퇴 전까지 매달 넣는 돈", hintSpend: "오늘의 구매력 기준",
+      hintRet: "연평균, 은퇴 후에도 동일하게 적용", hintInfl: "생활비가 오르는 속도",
+      hintCapital: "배당을 주는 자산의 평가금액", hintMonthly: "매달 새로 사는 금액",
+      hintYield: "연 배당금 ÷ 평가금액", hintGrowth: "배당금이 늘어나는 속도",
+      hintPrice: "자산 가격이 오르는 속도", hintTax: "세후 금액으로 보여줍니다",
+      hintDaily: "커피 한 잔, 담배 한 갑, 배달비", hintYears: "10년에서 50년",
+      mRetireBal: "은퇴 시점 자산", mDepletion: "0원이 되는 나이", mSwr: "4% 룰 월 현금흐름", mNeed: "필요 자산(4% 룰)",
+      mCoverage: "생활비 커버율", mSpendGap: "원금 깎아 쓰는 돈", mBalance100: "기대수명 잔여", mGap: "필요 자산 대비",
+      mMonthly10: "10년 후 월 배당", mMonthly20: "20년 후 월 배당", mMonthly30: "30년 후 월 배당",
+      mYoc30: "30년 뒤 Yield on Cost", mInvested30: "30년간 넣은 돈", mAssets30: "30년 뒤 배당자산",
+      mDailyTotal: "선택 기간 결과", mSaved: "그냥 모으면", mGain: "복리가 만든 돈", mDraw: "4%로 꺼내 쓰면",
+      barSpend: "월 생활비", barSwr: "4% 현금흐름",
+      never: "기대수명까지 유지", yr: "년", mo: "개월", age: "세",
+      // 동적 문장
+      vDepleted: function (age, mo) { return "자산은 <b class=\"bad\">" + age + "세" + (mo ? " " + mo + "개월" : "") + "</b>에 0원이 됩니다."; },
+      vDepletedSub: function (gapYears, swr, spendNom) {
+        return "기대수명을 " + gapYears + "년 남겨두고 바닥납니다. 은퇴 첫해 월 생활비 " + spendNom + " 중 <b>" + swr + "</b>만 4% 룰이 만들어주는 현금흐름이고, 나머지는 원금을 깎아 쓰는 돈입니다.";
+      },
+      vSafe: function (age, rest) { return "자산은 <b>" + age + "세까지</b> 버팁니다."; },
+      vSafeSub: function (rest, cover) { return "기대수명 시점 잔여 자산은 약 <b>" + rest + "</b>. 은퇴 첫해 4% 현금흐름은 그해 월 생활비의 <b>" + cover + "</b>을 덮습니다."; },
+      vDiv: function (m) { return "30년 뒤, 매달 <b>" + m + "</b>이 들어옵니다."; },
+      vDivSub: function (invested, assets, yoc) { return "넣은 돈 " + invested + ", 지금 배당자산 " + assets + ". Yield on Cost <b>" + yoc + "</b>는 내 원금 대비 배당률입니다. 배당이 다시 주식이 되는 동안 벌어지는 일입니다."; },
+      vHab: function (d, y, v) { return "하루 " + d + ", " + y + "년이면 <b>" + v + "</b>."; },
+      vHabSub: function (gain, saved, draw) { return "그중 <b>" + gain + "</b>은 복리가 만든 돈입니다. 그냥 모으면 " + saved + ". 이 돈을 4%로 꺼내 쓰면 매달 " + draw + "."; },
+      monthShort: ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+    },
+    en: {
+      brandTag: "From Paycheck Prisoner to Owner of Time",
+      eyebrow: "Free calculator · divfire",
+      heroTitle: "Which age does<br><em>your money run out?</em>",
+      lede: "A few numbers is all it takes. <strong>The age your portfolio hits zero</strong>, <strong>the monthly income dividends can pay you</strong>, and what a daily coffee becomes in thirty years.",
+      tabRet: "Retirement depletion", tabDiv: "Dividend snowball", tabHab: "Daily habit",
+      vlabel: "Your number", vlabel2: "Your future paycheck", vlabel3: "The price of a day",
+      chartRet: "Portfolio balance", legAsset: "Balance", legRetire: "Retirement",
+      chartDiv: "Monthly dividend income", legIncome: "After tax, monthly",
+      chartHab: "What time does", legInvest: "Invested", legSave: "Saved only",
+      inputsTitle: "Your numbers",
+      asRet: "Compounded monthly. Monthly savings are added until retirement; after that, inflation-adjusted spending is withdrawn. Taxes, fees and account rules are not modelled.",
+      asDiv: "Dividends grow each year; share prices rise at the price-growth rate. With reinvestment on, after-tax dividends buy more shares. Dividend cuts and fees are not modelled.",
+      asHab: "Assumes daily amount × 365 ÷ 12 invested monthly, compounded monthly. Inflation is not adjusted.",
+      ctaTitle: "This calculator started as <span>one book</span>",
+      ctaBody: "From Paycheck Prisoner to Owner of Time is not a memoir from the finish line. It is a record in progress: how a paycheck becomes assets, why the 4% rule is a starting point, and how to withdraw from four accounts in the right order.",
+      btnBook: "Get the book", btnYt: "YouTube", btnBlog: "Blog",
+      footerNote: "© 2026 divfire · Estimates based on your assumptions. Not investment advice.",
+      footerFree: "Free · No ads · No install",
+      soon: "soon",
+      fAge: "Current age", fRetireAge: "Retirement age", fNest: "Current portfolio", fSave: "Monthly saving", fSpend: "Monthly spending",
+      fRet: "Expected return", fInfl: "Inflation", fLife: "Life expectancy",
+      fCapital: "Initial capital", fMonthly: "Monthly contribution", fYield: "Current dividend yield",
+      fGrowth: "Dividend growth", fPrice: "Price growth", fTax: "Dividend tax",
+      fDaily: "Daily amount", fYears: "Horizon", fDrip: "Reinvest dividends",
+      hintDrip: "Reinvesting turns income into compounding",
+      hintAge: "Where the simulation starts", hintRetireAge: "When the paycheck stops",
+      hintNest: "Cash, brokerage and retirement accounts", hintSave: "Invested every month until retirement", hintSpend: "In today's purchasing power",
+      hintRet: "Annual average, held after retirement too", hintInfl: "How fast spending rises",
+      hintCapital: "Market value of dividend-paying assets", hintMonthly: "New assets bought each month",
+      hintYield: "Annual dividends ÷ market value", hintGrowth: "How fast the dividend grows",
+      hintPrice: "How fast the asset price grows", hintTax: "Shown after tax",
+      hintDaily: "A coffee, a pack, a delivery fee", hintYears: "10 to 50 years",
+      mRetireBal: "Balance at retirement", mDepletion: "Zero at", mSwr: "4% monthly cash flow", mNeed: "Portfolio needed (4%)",
+      mCoverage: "Spending coverage", mSpendGap: "Paid from principal", mBalance100: "Left at life expectancy", mGap: "vs. required",
+      mMonthly10: "Monthly, year 10", mMonthly20: "Monthly, year 20", mMonthly30: "Monthly, year 30",
+      mYoc30: "Yield on cost, year 30", mInvested30: "Invested over 30 years", mAssets30: "Assets at year 30",
+      mDailyTotal: "At your horizon", mSaved: "Saved only", mGain: "Made by compounding", mDraw: "At 4% monthly",
+      barSpend: "Monthly spending", barSwr: "4% cash flow",
+      never: "Lasts to life expectancy", yr: "yr", mo: "mo", age: "",
+      vDepleted: function (age, mo) { return "Your money runs out at <b class=\"bad\">age " + age + (mo ? " and " + mo + " months" : "") + "</b>."; },
+      vDepletedSub: function (gapYears, swr, spendNom) {
+        return "That is " + gapYears + " years before life expectancy. Of the " + spendNom + " a month you need in your first retirement year, only <b>" + swr + "</b> is 4%-rule cash flow — the rest comes out of principal.";
+      },
+      vSafe: function (age, rest) { return "Your money lasts <b>to age " + age + "</b>."; },
+      vSafeSub: function (rest, cover) { return "About <b>" + rest + "</b> is left at life expectancy. In the first retirement year, your 4% cash flow covers <b>" + cover + "</b> of monthly spending."; },
+      vDiv: function (m) { return "In 30 years, <b>" + m + "</b> arrives every month."; },
+      vDivSub: function (invested, assets, yoc) { return "You put in " + invested + "; the assets are now " + assets + ". Yield on cost <b>" + yoc + "</b> measures the dividend against your own money — this is what happens when a dividend buys the next share."; },
+      vHab: function (d, y, v) { return d + " a day, for " + y + " years, becomes <b>" + v + "</b>."; },
+      vHabSub: function (gain, saved, draw) { return "<b>" + gain + "</b> of that is compounding. Saving it in cash gives " + saved + ". Take 4% a month and it pays " + draw + "."; },
+      monthShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    }
+  };
+
+  var CFG = {
+    kr: {
+      locale: "ko-KR", cur: "원", symbol: "₩",
+      fields: {
+        ret: [
+          { key: "age", type: "int", min: 20, max: 80, step: 1, unit: "세" },
+          { key: "retireAge", type: "int", min: 40, max: 90, step: 1, unit: "세" },
+          { key: "nest", type: "money", min: 0, max: 2000000000, step: 10000000, unit: "원" },
+          { key: "save", type: "money", min: 0, max: 3000000, step: 50000, unit: "원/월" },
+          { key: "spend", type: "money", min: 500000, max: 15000000, step: 100000, unit: "원" },
+          { key: "ret", type: "pct", min: 0, max: 12, step: 0.1, unit: "%" },
+          { key: "infl", type: "pct", min: 0, max: 8, step: 0.1, unit: "%" }
+        ],
+        div: [
+          { key: "capital", type: "money", min: 0, max: 1000000000, step: 1000000, unit: "원" },
+          { key: "monthly", type: "money", min: 0, max: 3000000, step: 50000, unit: "원" },
+          { key: "y0", type: "pct", min: 0, max: 12, step: 0.1, unit: "%" },
+          { key: "g", type: "pct", min: 0, max: 15, step: 0.1, unit: "%" },
+          { key: "p", type: "pct", min: 0, max: 15, step: 0.1, unit: "%" },
+          { key: "tax", type: "pct", min: 0, max: 45, step: 0.1, unit: "%" }
+        ],
+        hab: [
+          { key: "daily", type: "money", min: 1000, max: 50000, step: 500, unit: "원" },
+          { key: "years", type: "int", min: 10, max: 50, step: 1, unit: "년" },
+          { key: "ret", type: "pct", min: 0, max: 12, step: 0.1, unit: "%" }
+        ]
+      }
+    },
+    en: {
+      locale: "en-US", cur: "USD", symbol: "$",
+      fields: {
+        ret: [
+          { key: "age", type: "int", min: 20, max: 80, step: 1, unit: "yrs" },
+          { key: "retireAge", type: "int", min: 40, max: 90, step: 1, unit: "yrs" },
+          { key: "nest", type: "money", min: 0, max: 2000000, step: 10000, unit: "$" },
+          { key: "save", type: "money", min: 0, max: 5000, step: 50, unit: "$/mo" },
+          { key: "spend", type: "money", min: 500, max: 15000, step: 100, unit: "$/mo" },
+          { key: "ret", type: "pct", min: 0, max: 12, step: 0.1, unit: "%" },
+          { key: "infl", type: "pct", min: 0, max: 8, step: 0.1, unit: "%" }
+        ],
+        div: [
+          { key: "capital", type: "money", min: 0, max: 2000000, step: 1000, unit: "$" },
+          { key: "monthly", type: "money", min: 0, max: 5000, step: 50, unit: "$/mo" },
+          { key: "y0", type: "pct", min: 0, max: 12, step: 0.1, unit: "%" },
+          { key: "g", type: "pct", min: 0, max: 15, step: 0.1, unit: "%" },
+          { key: "p", type: "pct", min: 0, max: 15, step: 0.1, unit: "%" },
+          { key: "tax", type: "pct", min: 0, max: 45, step: 0.1, unit: "%" }
+        ],
+        hab: [
+          { key: "daily", type: "money", min: 1, max: 100, step: 1, unit: "$" },
+          { key: "years", type: "int", min: 10, max: 50, step: 1, unit: "yrs" },
+          { key: "ret", type: "pct", min: 0, max: 12, step: 0.1, unit: "%" }
+        ]
+      }
+    }
+  };
+
+  var DEFAULTS = {
+    kr: {
+      ret: { age: 40, retireAge: 60, life: 100, nest: 100000000, save: 900000, spend: 3500000, ret: 5, infl: 2.5 },
+      div: { capital: 30000000, monthly: 500000, y0: 3.5, g: 7, p: 6, tax: 15.4, drip: true },
+      hab: { daily: 5000, years: 30, ret: 7 }
+    },
+    en: {
+      ret: { age: 40, retireAge: 60, life: 100, nest: 300000, save: 1200, spend: 5000, ret: 5, infl: 2.5 },
+      div: { capital: 40000, monthly: 700, y0: 3.5, g: 7, p: 6, tax: 15, drip: true },
+      hab: { daily: 5, years: 30, ret: 7 }
+    }
+  };
+
+  var LABEL = {
+    ret: { age: "fAge", retireAge: "fRetireAge", nest: "fNest", save: "fSave", spend: "fSpend", ret: "fRet", infl: "fInfl" },
+    div: { capital: "fCapital", monthly: "fMonthly", y0: "fYield", g: "fGrowth", p: "fPrice", tax: "fTax" },
+    hab: { daily: "fDaily", years: "fYears", ret: "fRet" }
+  };
+  var HINT = {
+    ret: { age: "hintAge", retireAge: "hintRetireAge", nest: "hintNest", save: "hintSave", spend: "hintSpend", ret: "hintRet", infl: "hintInfl" },
+    div: { capital: "hintCapital", monthly: "hintMonthly", y0: "hintYield", g: "hintGrowth", p: "hintPrice", tax: "hintTax" },
+    hab: { daily: "hintDaily", years: "hintYears", ret: "hintRet" }
+  };
+
+  /* ---------------- state ---------------- */
+  var LS_KEY = "divfire.calc.v1";
+  var lang = "kr";
+  var store = loadStore();
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function loadStore() {
+    var base = clone(DEFAULTS);
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        ["kr", "en"].forEach(function (l) {
+          if (!saved[l]) return;
+          ["ret", "div", "hab"].forEach(function (t) {
+            if (saved[l][t]) Object.keys(base[l][t]).forEach(function (k) {
+              if (typeof saved[l][t][k] === typeof base[l][t][k]) base[l][t][k] = saved[l][t][k];
+            });
+          });
+        });
+      }
+      var savedLang = localStorage.getItem(LS_KEY + ".lang");
+      if (savedLang === "en" || savedLang === "kr") lang = savedLang;
+    } catch (e) { /* private mode */ }
+    return base;
+  }
+  function saveStore() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(store));
+      localStorage.setItem(LS_KEY + ".lang", lang);
+    } catch (e) { /* ignore */ }
+  }
+  function S(tab) { return store[lang][tab]; }
+  function T() { return I18N[lang]; }
+  function cfg() { return CFG[lang]; }
+
+  /* ---------------- format ---------------- */
+  function group(n) { return Math.round(n).toLocaleString(cfg().locale); }
+  function money(v) {
+    if (!isFinite(v)) return "—";
+    return (v < 0 ? "−" : "") + cfg().symbol + group(Math.abs(v));
+  }
+  function moneyShort(v, bare) {
+    if (!isFinite(v)) return "—";
+    var sign = v < 0 ? "−" : "";
+    v = Math.abs(v);
+    if (lang === "kr") {
+      if (v >= 100000000) return sign + trim((v / 100000000).toFixed(2)) + "억" + (bare ? "" : "원");
+      if (v >= 1000000) return sign + group(v / 10000) + "만" + (bare ? "" : "원");
+      return sign + (bare ? group(v) : money(v));
+    }
+    if (v >= 1000000000) return sign + "$" + trim((v / 1000000000).toFixed(2)) + "B";
+    if (v >= 1000000) return sign + "$" + trim((v / 1000000).toFixed(2)) + "M";
+    if (v >= 10000) return sign + "$" + Math.round(v / 1000) + "K";
+    return sign + "$" + group(v);
+  }
+  function trim(x) { return String(x).replace(/\.0+$/, "").replace(/(\.\d)0$/, "$1"); }
+  function pct(v, d) { return (v * 100).toFixed(d === undefined ? 1 : d) + "%"; }
+  function ageText(a) { return lang === "kr" ? a + "세" : a + ""; }
+
+  /* ---------------- chart ---------------- */
+  function renderChart(el, op) {
+    var W = Math.max(260, el.clientWidth), H = Math.max(180, el.clientHeight);
+    var pad = { l: lang === "kr" ? 58 : 56, r: 16, t: 18, b: 26 };
+    var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    var all = op.series.reduce(function (a, s) { return a.concat(s.points); }, []);
+    if (!all.length) return;
+    var xmin = op.xmin !== undefined ? op.xmin : all[0].x;
+    var xmax = op.xmax !== undefined ? op.xmax : all[all.length - 1].x;
+    var ymax = 0; all.forEach(function (p) { if (p.y > ymax) ymax = p.y; });
+    ymax = Math.max(ymax, 1) * 1.10;
+    var sx = function (x) { return pad.l + (x - xmin) / (xmax - xmin || 1) * iw; };
+    var sy = function (y) { return pad.t + ih - (Math.max(0, y) / ymax) * ih; };
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", op.aria || "");
+    var defs = document.createElementNS(ns, "defs");
+    var gid = "grad-" + Math.random().toString(36).slice(2, 8);
+    var grad = document.createElementNS(ns, "linearGradient");
+    grad.setAttribute("id", gid); grad.setAttribute("x1", "0"); grad.setAttribute("y1", "0");
+    grad.setAttribute("x2", "0"); grad.setAttribute("y2", "1");
+    [[0, "rgba(216,178,106,.30)"], [1, "rgba(216,178,106,0)"]].forEach(function (st) {
+      var s = document.createElementNS(ns, "stop");
+      s.setAttribute("offset", st[0]); s.setAttribute("stop-color", st[1]);
+      grad.appendChild(s);
+    });
+    defs.appendChild(grad); svg.appendChild(defs);
+
+    /* grid + y labels */
+    for (var i = 0; i <= 4; i++) {
+      var yv = ymax / 4 * i, y = sy(yv);
+      var ln = document.createElementNS(ns, "line");
+      ln.setAttribute("x1", pad.l); ln.setAttribute("x2", W - pad.r);
+      ln.setAttribute("y1", y); ln.setAttribute("y2", y);
+      ln.setAttribute("stroke", "rgba(255,255,255,.07)"); ln.setAttribute("stroke-width", "1");
+      svg.appendChild(ln);
+      var tx = document.createElementNS(ns, "text");
+      tx.setAttribute("x", pad.l - 8); tx.setAttribute("y", y + 3.5);
+      tx.setAttribute("text-anchor", "end"); tx.setAttribute("fill", "#6E7B92");
+      tx.setAttribute("font-size", "10.5"); tx.setAttribute("font-family", "inherit");
+      tx.textContent = op.yTick ? op.yTick(yv) : moneyShort(yv, true);
+      svg.appendChild(tx);
+    }
+    /* x labels */
+    var ticks = 5;
+    for (var j = 0; j <= ticks; j++) {
+      var xv = xmin + (xmax - xmin) * j / ticks, x = sx(xv);
+      var t2 = document.createElementNS(ns, "text");
+      t2.setAttribute("x", x); t2.setAttribute("y", H - 8);
+      t2.setAttribute("text-anchor", "middle"); t2.setAttribute("fill", "#6E7B92");
+      t2.setAttribute("font-size", "10.5"); t2.setAttribute("font-family", "inherit");
+      t2.textContent = op.xTick ? op.xTick(xv) : Math.round(xv);
+      svg.appendChild(t2);
+    }
+    /* marker line */
+    if (op.marker !== undefined && op.marker >= xmin && op.marker <= xmax) {
+      var mLine = document.createElementNS(ns, "line");
+      mLine.setAttribute("x1", sx(op.marker)); mLine.setAttribute("x2", sx(op.marker));
+      mLine.setAttribute("y1", pad.t); mLine.setAttribute("y2", pad.t + ih);
+      mLine.setAttribute("stroke", "rgba(255,255,255,.35)"); mLine.setAttribute("stroke-width", "1");
+      mLine.setAttribute("stroke-dasharray", "3 4");
+      svg.appendChild(mLine);
+      var mLab = document.createElementNS(ns, "text");
+      mLab.setAttribute("x", sx(op.marker) + 6); mLab.setAttribute("y", pad.t + 11);
+      mLab.setAttribute("fill", "#98A3B8"); mLab.setAttribute("font-size", "10.5");
+      mLab.setAttribute("font-family", "inherit");
+      mLab.textContent = op.markerLabel || "";
+      svg.appendChild(mLab);
+    }
+
+    op.series.forEach(function (se) {
+      var pts = se.points;
+      if (!pts.length) return;
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + sx(p.x).toFixed(2) + " " + sy(p.y).toFixed(2); }).join(" ");
+      if (se.fill) {
+        var area = document.createElementNS(ns, "path");
+        area.setAttribute("d", d + " L" + sx(pts[pts.length - 1].x).toFixed(2) + " " + (pad.t + ih) + " L" + sx(pts[0].x).toFixed(2) + " " + (pad.t + ih) + " Z");
+        area.setAttribute("fill", "url(#" + gid + ")");
+        svg.appendChild(area);
+      }
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", se.color || "#D8B26A");
+      path.setAttribute("stroke-width", se.width || 2.2);
+      path.setAttribute("stroke-linejoin", "round");
+      path.setAttribute("stroke-linecap", "round");
+      if (se.dash) path.setAttribute("stroke-dasharray", "5 5");
+      svg.appendChild(path);
+    });
+
+    /* depletion dot */
+    if (op.dot) {
+      var dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", sx(op.dot.x)); dot.setAttribute("cy", sy(0));
+      dot.setAttribute("r", "4.5"); dot.setAttribute("fill", "#E06A55");
+      dot.setAttribute("stroke", "#0A1120"); dot.setAttribute("stroke-width", "2");
+      svg.appendChild(dot);
+    }
+
+    /* hover */
+    var tip = document.createElement("div");
+    tip.className = "tip";
+    el.innerHTML = "";
+    el.appendChild(svg);
+    el.appendChild(tip);
+    var main = op.series[0].points;
+    function nearest(clientX) {
+      var rect = el.getBoundingClientRect();
+      var x = clientX - rect.left;
+      var best = main[0], bd = Infinity;
+      main.forEach(function (p) {
+        var dd = Math.abs(sx(p.x) - x);
+        if (dd < bd) { bd = dd; best = p; }
+      });
+      return best;
+    }
+    if (el._move) { el.removeEventListener("pointermove", el._move); el.removeEventListener("pointerleave", el._leave); }
+    el._move = function (ev) {
+      var p = nearest(ev.clientX);
+      tip.innerHTML = op.tip(p);
+      tip.style.left = sx(p.x) + "px";
+      tip.style.top = sy(p.y) + "px";
+      tip.setAttribute("data-show", "true");
+    };
+    el._leave = function () { tip.setAttribute("data-show", "false"); };
+    el.addEventListener("pointermove", el._move);
+    el.addEventListener("pointerleave", el._leave);
+  }
+
+  /* ---------------- field rendering ---------------- */
+  function fmtInput(type, v) {
+    if (type === "money") return group(v);
+    if (type === "pct") return (Math.round(v * 10) / 10).toFixed(1);
+    return String(Math.round(v));
+  }
+  function parseInput(str) {
+    var n = Number(String(str).replace(/[^0-9.\-]/g, ""));
+    return isFinite(n) ? n : 0;
+  }
+
+  var charts = {};   /* 마지막 렌더 정보 저장 (resize 재렌더용) */
+
+  function buildFields(tab) {
+    var host = document.getElementById(tab + "-fields");
+    var t = T(), spec = cfg().fields[tab], st = S(tab);
+    host.innerHTML = "";
+    spec.forEach(function (f) {
+      var wrap = document.createElement("div");
+      wrap.className = "field";
+      var top = document.createElement("div");
+      top.className = "field-top";
+      var lab = document.createElement("label");
+      lab.setAttribute("for", tab + "-" + f.key);
+      lab.innerHTML = t[LABEL[tab][f.key]] + '<span class="unit">' + f.unit + "</span>";
+      var val = document.createElement("span");
+      val.className = "val";
+      var input = document.createElement("input");
+      input.type = "text";
+      input.id = tab + "-" + f.key;
+      input.inputMode = "numeric";
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("aria-label", t[LABEL[tab][f.key]]);
+      input.value = fmtInput(f.type, st[f.key]);
+      val.appendChild(input);
+      top.appendChild(lab); top.appendChild(val);
+      var range = document.createElement("input");
+      range.type = "range";
+      range.min = f.min; range.max = f.max; range.step = f.step;
+      range.value = st[f.key];
+      range.setAttribute("aria-label", t[LABEL[tab][f.key]] + " slider");
+      var hint = document.createElement("div");
+      hint.className = "hint";
+      hint.textContent = t[HINT[tab][f.key]] || "";
+      wrap.appendChild(top); wrap.appendChild(range); wrap.appendChild(hint);
+      host.appendChild(wrap);
+
+      function paint(v) {
+        var p100 = f.max === f.min ? 0 : (v - f.min) / (f.max - f.min) * 100;
+        range.style.setProperty("--p", Math.max(0, Math.min(100, p100)).toFixed(1) + "%");
+      }
+      paint(st[f.key]);
+      function apply(v, fromText) {
+        v = Math.min(f.max, Math.max(f.min, v));
+        if (f.type === "int") v = Math.round(v);
+        if (f.type === "pct") v = Math.round(v * 10) / 10;
+        if (f.type === "money") v = Math.round(v);
+        st[f.key] = v;
+        range.value = v;
+        paint(v);
+        if (!fromText) input.value = fmtInput(f.type, v);
+        saveStore();
+        renderResults();
+      }
+      input.addEventListener("input", function () {
+        apply(parseInput(input.value), true);
+      });
+      input.addEventListener("blur", function () { input.value = fmtInput(f.type, st[f.key]); });
+      input.addEventListener("keydown", function (e) { if (e.key === "Enter") { input.blur(); } });
+      range.addEventListener("input", function () { apply(Number(range.value), false); });
+    });
+  }
+
+  function setText(id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; }
+
+  /* ---------------- results ---------------- */
+  function renderRet() {
+    var s = S("ret"), t = T();
+    s.life = s.life || 100;
+    var r = C.simRetire(s);
+    if (r.runout) {
+      var gapYears = Math.max(0, Math.round(s.life - r.runout.age));
+      var gapTxt = gapYears; /* vDepletedSub 문장이 '년'을 붙임 */
+      setText("ret-verdict", t.vDepleted(r.runout.year, r.runout.month));
+      setText("ret-sub", t.vDepletedSub(gapTxt, moneyShort(r.swrMonthly), money(r.spendMonthlyAtRetire)));
+    } else {
+      setText("ret-verdict", t.vSafe(s.life));
+      setText("ret-sub", t.vSafeSub(moneyShort(r.endBal), pct(r.coverage, 0)));
+    }
+    var metrics = [
+      { k: t.mRetireBal, v: moneyShort(r.retireBal), s: money(r.retireBal), cls: "gold" },
+      { k: t.mDepletion, v: r.dep === null ? t.never : ageText(r.runout.year), s: r.dep === null ? "" : (r.runout.month ? (lang === "kr" ? r.runout.month + "개월" : r.runout.month + " mo") : ""), cls: r.dep === null ? "" : "red" },
+      { k: t.mSwr, v: moneyShort(r.swrMonthly), s: pct(r.coverage, 0) + " " + (lang === "kr" ? "커버" : "covered"), cls: "gold" },
+      { k: t.mNeed, v: moneyShort(r.need), s: r.gap > 0 ? moneyShort(r.gap) + (lang === "kr" ? " 부족" : " short") : (lang === "kr" ? "충분" : "funded"), cls: r.gap > 0 ? "red" : "" }
+    ];
+    document.getElementById("ret-metrics").innerHTML = metrics.map(function (m) {
+      return '<div class="metric"><div class="k">' + m.k + '</div><div class="v ' + (m.cls || "") + '">' + m.v + '</div><div class="s">' + (m.s || "") + "</div></div>";
+    }).join("");
+
+    /* bars */
+    var maxBar = Math.max(r.spendMonthlyAtRetire, r.swrMonthly, 1);
+    document.getElementById("ret-bars").innerHTML =
+      '<div class="bar-row"><span>' + t.barSpend + '</span><span class="bar dim"><span style="width:' + (r.spendMonthlyAtRetire / maxBar * 100) + '%"></span></span></div>' +
+      '<div class="bar-row"><span>' + t.barSwr + '</span><span class="bar"><span style="width:' + (r.swrMonthly / maxBar * 100) + '%"></span></span></div>';
+
+    charts.ret = {
+      op: {
+        series: [{ points: r.points, color: "#D8B26A", fill: true, width: 2.4 }],
+        xmin: s.age, xmax: s.life, marker: s.retireAge, markerLabel: t.legRetire,
+        dot: r.runout ? { x: r.runout.age } : null,
+        xTick: function (v) { return ageText(Math.round(v)); },
+        aria: t.chartRet,
+        tip: function (p) {
+          return "<b>" + ageText(p.x) + "</b> · " + money(p.y);
+        }
+      }
+    };
+    renderChart(document.getElementById("ret-chart"), charts.ret.op);
+  }
+
+  function renderDiv() {
+    var s = S("div"), t = T();
+    s.drip = document.getElementById("div-drip").checked;
+    var sim = C.simDividend(s);
+    var r10 = sim.at(10), r20 = sim.at(20), r30 = sim.at(30);
+    setText("div-verdict", t.vDiv(money(r30.monthly)));
+    setText("div-sub", t.vDivSub(moneyShort(r30.invested), moneyShort(r30.assets), pct(r30.yoc, 1)));
+
+    var metrics = [
+      { k: t.mMonthly10, v: moneyShort(r10.monthly), s: pct(r10.yoc, 1) + " YoC", cls: "" },
+      { k: t.mMonthly20, v: moneyShort(r20.monthly), s: pct(r20.yoc, 1) + " YoC", cls: "gold" },
+      { k: t.mMonthly30, v: moneyShort(r30.monthly), s: pct(r30.yoc, 1) + " YoC", cls: "gold" },
+      { k: t.mInvested30, v: moneyShort(r30.invested), s: moneyShort(r30.assets) + " " + (lang === "kr" ? "자산" : "assets"), cls: "" }
+    ];
+    document.getElementById("div-metrics").innerHTML = metrics.map(function (m) {
+      return '<div class="metric"><div class="k">' + m.k + '</div><div class="v ' + (m.cls || "") + '">' + m.v + '</div><div class="s">' + (m.s || "") + "</div></div>";
+    }).join("");
+
+    document.getElementById("div-miles").innerHTML = [5, 10, 15, 20, 30].map(function (y) {
+      var row = sim.at(y);
+      return '<div class="mile"><div class="y">' + (lang === "kr" ? y + "년" : "Y" + y) + '</div><div class="a">' + moneyShort(row.monthly) + "</div></div>";
+    }).join("");
+
+    var points = sim.rows.map(function (row) { return { x: row.year, y: row.monthly }; });
+    charts.div = {
+      op: {
+        series: [{ points: points, color: "#D8B26A", fill: true, width: 2.4 }],
+        xmin: 0, xmax: 30,
+        xTick: function (v) { return (lang === "kr" ? Math.round(v) + "년" : "Y" + Math.round(v)); },
+        aria: t.chartDiv,
+        tip: function (p) {
+          var row = sim.at(p.x);
+          return "<b>" + (lang === "kr" ? p.x + "년" : "Year " + p.x) + "</b> · " + money(p.y) + (lang === "kr" ? "/월" : "/mo") +
+            "<br>YoC " + pct(row.yoc, 1);
+        }
+      }
+    };
+    renderChart(document.getElementById("div-chart"), charts.div.op);
+  }
+
+  function renderHab() {
+    var s = S("hab"), t = T();
+    var sim = C.simHabit(s);
+    var row = sim.at(s.years);
+    var draw = row.bal * 0.04 / 12;
+    setText("hab-verdict", t.vHab(money(s.daily), s.years, money(row.bal)));
+    setText("hab-sub", t.vHabSub(money(row.gain), money(row.saved), money(draw)));
+
+    var metrics = [
+      { k: t.mDailyTotal, v: moneyShort(row.bal), s: (lang === "kr" ? s.years + "년" : s.years + " yrs"), cls: "gold" },
+      { k: t.mSaved, v: moneyShort(row.saved), s: "", cls: "" },
+      { k: t.mGain, v: moneyShort(row.gain), s: pct(row.gain / row.bal, 0) + (lang === "kr" ? " 비중" : " of total"), cls: "gold" },
+      { k: t.mDraw, v: moneyShort(draw), s: lang === "kr" ? "월" : "per month", cls: "" }
+    ];
+    document.getElementById("hab-metrics").innerHTML = metrics.map(function (m) {
+      return '<div class="metric"><div class="k">' + m.k + '</div><div class="v ' + (m.cls || "") + '">' + m.v + '</div><div class="s">' + (m.s || "") + "</div></div>";
+    }).join("");
+
+    document.getElementById("hab-miles").innerHTML = [10, 20, 30, 40, 50].map(function (y) {
+      var rr = sim.at(y);
+      return '<div class="mile"><div class="y">' + (lang === "kr" ? y + "년" : "Y" + y) + '</div><div class="a">' + moneyShort(rr.bal) + "</div></div>";
+    }).join("");
+
+    var invested = sim.rows.map(function (rr) { return { x: rr.year, y: rr.bal }; });
+    var saved = sim.rows.map(function (rr) { return { x: rr.year, y: rr.saved }; });
+    charts.hab = {
+      op: {
+        series: [
+          { points: invested, color: "#D8B26A", fill: true, width: 2.4 },
+          { points: saved, color: "#7E8CA6", width: 1.8, dash: true }
+        ],
+        xmin: 1, xmax: 50,
+        xTick: function (v) { return (lang === "kr" ? Math.round(v) + "년" : "Y" + Math.round(v)); },
+        aria: t.chartHab,
+        tip: function (p) {
+          var rr = sim.at(p.x);
+          return "<b>" + (lang === "kr" ? p.x + "년" : "Year " + p.x) + "</b> " + money(rr.bal) +
+            "<br>" + (lang === "kr" ? "원금 " : "Saved ") + money(rr.saved);
+        }
+      }
+    };
+    renderChart(document.getElementById("hab-chart"), charts.hab.op);
+  }
+
+  function renderResults() {
+    if ($("#panel-ret").getAttribute("data-active") === "true") renderRet();
+    if ($("#panel-div").getAttribute("data-active") === "true") renderDiv();
+    if ($("#panel-hab").getAttribute("data-active") === "true") renderHab();
+  }
+
+  /* ---------------- language ---------------- */
+  function applyLang(next) {
+    if (next) lang = next;
+    document.documentElement.lang = lang === "kr" ? "ko" : "en";
+    $$(".lang button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang));
+    });
+    var t = T();
+    $$("[data-i18n]").forEach(function (el) { el.textContent = t[el.getAttribute("data-i18n")] || ""; });
+    $$("[data-i18n-html]").forEach(function (el) { el.innerHTML = t[el.getAttribute("data-i18n-html")] || ""; });
+    document.title = lang === "kr"
+      ? "divfire 계산기 — 은퇴자금 고갈 · 배당 눈덩이 · 하루 습관의 미래"
+      : "divfire calculator — retirement depletion, dividend snowball, daily habits";
+
+    ["ret", "div", "hab"].forEach(buildFields);
+    document.getElementById("div-drip").checked = S("div").drip;
+    linkTargets();
+    saveStore();
+    renderResults();
+    Object.keys(charts).forEach(function (k) { if (charts[k]) renderChart(document.getElementById(k + "-chart"), charts[k].op); });
+  }
+
+  function linkTargets() {
+    var isKR = lang === "kr";
+    var book = isKR ? LINKS.bookKR : LINKS.bookEN;
+    var b = document.getElementById("cta-book");
+    if (book) {
+      b.href = book; b.target = "_blank"; b.rel = "noopener";
+      b.removeAttribute("aria-disabled");
+      b.innerHTML = T().btnBook;
+    } else {
+      b.href = "#"; b.setAttribute("aria-disabled", "true"); b.removeAttribute("target");
+      b.innerHTML = T().btnBook + ' <small data-i18n="soon">' + T().soon + "</small>";
+    }
+    var yt = document.getElementById("cta-yt"); if (LINKS.youtube) yt.href = LINKS.youtube;
+    var bl = document.getElementById("cta-blog"); if (LINKS.blog) bl.href = LINKS.blog;
+  }
+
+  /* ---------------- tabs ---------------- */
+  function selectTab(name) {
+    $$(".tabs button").forEach(function (b) {
+      var on = b.getAttribute("data-tab") === name;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    ["ret", "div", "hab"].forEach(function (n) {
+      document.getElementById("panel-" + n).setAttribute("data-active", String(n === name));
+    });
+    if (name === "ret") renderRet();
+    if (name === "div") renderDiv();
+    if (name === "hab") renderHab();
+  }
+
+  /* ---------------- init ---------------- */
+  function init() {
+    $$(".lang button").forEach(function (b) {
+      b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); });
+    });
+    $$(".tabs button").forEach(function (b) {
+      b.addEventListener("click", function () { selectTab(b.getAttribute("data-tab")); });
+      b.addEventListener("keydown", function (e) {
+        var order = ["ret", "div", "hab"], i = order.indexOf(b.getAttribute("data-tab"));
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          var n = (i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length;
+          selectTab(order[n]); document.getElementById("tab-" + order[n]).focus();
+        }
+      });
+    });
+    document.getElementById("div-drip").addEventListener("change", function () {
+      S("div").drip = this.checked; saveStore(); renderDiv();
+    });
+    var rt;
+    window.addEventListener("resize", function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () {
+        Object.keys(charts).forEach(function (k) {
+          var el = document.getElementById(k + "-chart");
+          if (charts[k] && el && el.offsetParent !== null) renderChart(el, charts[k].op);
+        });
+      }, 140);
+    });
+
+    applyLang(lang);
+    selectTab("ret");
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
