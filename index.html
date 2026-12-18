@@ -449,8 +449,8 @@ window.DivfireCalc = (function () {
   var LINKS = {
     bookKR: "",   // 유페이퍼·크몽 승인 전까지 비움
     bookEN: "https://kailyrich.gumroad.com/l/owner-of-time",   // Gumroad 영문 전자책
-    youtube: "https://www.youtube.com/channel/UCJPnDz6Hhuy37nTVGFkhw",
-    blog: "https://divfire.tistory.com"
+    youtube: { kr: "https://www.youtube.com/@divfire", en: "https://www.youtube.com/@DivfireGlobal" },
+    blog: { kr: "https://divfire.tistory.com", en: "https://medium.com/@jinilovedream" }
   };
 
   var I18N = {
@@ -1078,8 +1078,10 @@ window.DivfireCalc = (function () {
       b.href = "#"; b.setAttribute("aria-disabled", "true"); b.removeAttribute("target");
       b.innerHTML = T().btnBook + ' <small data-i18n="soon">' + T().soon + "</small>";
     }
-    var yt = document.getElementById("cta-yt"); if (LINKS.youtube) yt.href = LINKS.youtube;
-    var bl = document.getElementById("cta-blog"); if (LINKS.blog) bl.href = LINKS.blog;
+    var ytUrl = isKR ? LINKS.youtube.kr : LINKS.youtube.en;
+    var yt = document.getElementById("cta-yt"); if (ytUrl) yt.href = ytUrl;
+    var blUrl = isKR ? LINKS.blog.kr : LINKS.blog.en;
+    var bl = document.getElementById("cta-blog"); if (blUrl) bl.href = blUrl;
   }
 
   /* ---------------- tabs ---------------- */
