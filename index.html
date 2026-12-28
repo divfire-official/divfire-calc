@@ -353,10 +353,10 @@
 
   <!-- cross-promo: divfire AI compliance kit -->
   <section class="promo" aria-label="divfire AI compliance kit">
-    <a href="https://kailyrich.gumroad.com/l/ai-compliance-kit" target="_blank" rel="noopener">
+    <a href="https://kmong.com/gig/947187" target="_blank" rel="noopener">
       <span class="promo-tag" data-i18n="promoTag">NEW · 사업자용</span>
       <span class="promo-title" data-i18n="promoTitle">한국 AI 기본법 + EU AI Act 컴플라이언스 키트</span>
-      <span class="promo-sub" data-i18n="promoSub">복붙 템플릿 15종 · 엑셀 체크리스트 · Gumroad $39 ↗</span>
+      <span class="promo-sub" data-i18n="promoSub">복붙 템플릿 15종 · 엑셀 체크리스트 · 크몽 29,000원 ↗</span>
     </a>
   </section>
 
@@ -469,6 +469,7 @@ window.DivfireCalc = (function () {
   var LINKS = {
     bookKR: "",   // 유페이퍼·크몽 승인 전까지 비움
     bookEN: "https://www.amazon.com/dp/B0HWZTMT8N",   // Amazon Kindle 영문판
+    promo: { kr: "https://kmong.com/gig/947187", en: "https://kailyrich.gumroad.com/l/ai-compliance-kit" },   // AI 컴플라이언스 키트 국문 크몽 / 영문 Gumroad
     youtube: { kr: "https://www.youtube.com/@divfire", en: "https://www.youtube.com/@DivfireGlobal" },
     blog: { kr: "https://divfire.tistory.com", en: "https://medium.com/@jinilovedream" }
   };
@@ -493,7 +494,7 @@ window.DivfireCalc = (function () {
       btnBook: "책 보기", btnYt: "유튜브", btnBlog: "블로그",
       promoTag: "NEW · 사업자용",
       promoTitle: "한국 AI 기본법 + EU AI Act 컴플라이언스 키트",
-      promoSub: "복붙 템플릿 15종 · 엑셀 체크리스트 · Gumroad $39",
+      promoSub: "복붙 템플릿 15종 · 엑셀 체크리스트 · 크몽 29,000원",
       footerNote: "© 2026 divfire · 계산 결과는 입력한 가정에 따른 추정치이며, 투자 권유가 아닙니다.",
       footerFree: "무료 · 광고 없음 · 설치 없음",
       footerPickle: "이 계산기·콘텐츠를 함께 만드는 AI 비서 · 피클 시작하기 →",
@@ -1110,6 +1111,8 @@ window.DivfireCalc = (function () {
     var yt = document.getElementById("cta-yt"); if (ytUrl) yt.href = ytUrl;
     var blUrl = isKR ? LINKS.blog.kr : LINKS.blog.en;
     var bl = document.getElementById("cta-blog"); if (blUrl) bl.href = blUrl;
+    var promoUrl = isKR ? LINKS.promo.kr : LINKS.promo.en;
+    var promo = document.querySelector(".promo a"); if (promo && promoUrl) promo.href = promoUrl;
   }
 
   /* ---------------- tabs ---------------- */
