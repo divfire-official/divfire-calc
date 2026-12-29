@@ -197,6 +197,14 @@
   .promo-sub{font-size:11.5px;color:var(--muted-2);margin-left:auto}
   @media(max-width:640px){.promo-sub{margin-left:0;width:100%}}
 
+  /* free kit download (2026 연말정산 무료 엑셀 키트 · KR only) */
+  .kit{margin:14px 0 14px;padding:24px 22px;border:1px solid rgba(216,178,106,.34);border-radius:var(--radius);background:linear-gradient(180deg,rgba(216,178,106,.10),rgba(216,178,106,.02)),var(--card);display:grid;gap:14px}
+  .kit-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--gold)}
+  .kit h2{margin-top:8px;font-size:clamp(18px,2.4vw,22px);font-weight:800;letter-spacing:-0.02em;line-height:1.3}
+  .kit p{margin-top:8px;color:var(--muted);font-size:13.5px;line-height:1.65;max-width:680px}
+  .kit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  .kit-meta{font-size:11.5px;color:var(--muted-2);font-weight:700}
+  .kit .kit-note{font-size:11.5px;color:var(--muted-2);margin-top:0}
   footer{padding:26px 0 46px;color:var(--muted-2);font-size:11.5px;line-height:1.7}
   footer a{border-bottom:1px solid rgba(255,255,255,.12)}
   .footer-in{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
@@ -204,7 +212,7 @@
 
   @media print{
     body{background:#fff;color:#000}
-    .top,.tabs,.cta-actions,.promo{display:none}
+    .top,.tabs,.cta-actions,.promo,.kit{display:none}
     .panel{display:block!important}
     .card{box-shadow:none;border-color:#ccc;background:#fff;color:#000}
   }
@@ -351,6 +359,20 @@
     </div>
   </section>
 
+  <!-- free kit download: 2026 귀속 연말정산 신설공제 6종 무료 엑셀 키트 (KR only) -->
+  <section class="kit" id="free-kit" aria-label="무료 다운로드 — 2026 귀속 연말정산 무료 엑셀 키트">
+    <div>
+      <span class="kit-tag" data-i18n="kitTag">FREE · 2026 귀속</span>
+      <h2 data-i18n="kitTitle">2026 귀속 연말정산 신설공제 6종 무료 엑셀 키트</h2>
+      <p data-i18n="kitDesc">맞벌이 주말부부 월세, 다자녀(3자녀 이상) 월세 면적 완화, 보육수당 비과세, 초등 저학년 예체능 학원비, 대학생 교육비 소득요건 폐지, 자녀 수 연동 신용카드 등 소득공제 한도를 자동 계산하는 6시트 무료 키트입니다. 로그인·회원가입 없이 다운로드하세요.</p>
+    </div>
+    <div class="kit-actions">
+      <a class="btn solid" id="kit-download" href="./assets/2026_yearend_tax_free_kit.xlsx" download="2026_귀속_연말정산_신설공제6종_무료키트.xlsx" data-i18n="kitBtn">무료 다운로드 받기 (.xlsx · 약 44KB)</a>
+      <span class="kit-meta" data-i18n="kitMeta">매크로 없는 순수 .xlsx · 6시트 · 2026 귀속 기준</span>
+    </div>
+    <p class="kit-note" data-i18n="kitNote">※ 이 키트는 참고용 시뮬레이터이며 세무 자문이 아닙니다. 2027-01-01 이후 지급분부터 적용되는 월세 1,400만 원 확대는 반영하지 않았습니다(2026 귀속 부부 합산 연 1,000만 원 한도).</p>
+  </section>
+
   <!-- cross-promo: divfire AI compliance kit -->
   <section class="promo" aria-label="divfire AI compliance kit">
     <a href="https://kmong.com/gig/947187" target="_blank" rel="noopener">
@@ -495,6 +517,13 @@ window.DivfireCalc = (function () {
       promoTag: "NEW · 사업자용",
       promoTitle: "한국 AI 기본법 + EU AI Act 컴플라이언스 키트",
       promoSub: "복붙 템플릿 15종 · 엑셀 체크리스트 · 크몽 29,000원",
+      kitTag: "FREE · 2026 귀속",
+      kitTitle: "2026 귀속 연말정산 신설공제 6종 무료 엑셀 키트",
+      kitDesc: "맞벌이 주말부부 월세, 다자녀(3자녀 이상) 월세 면적 완화, 보육수당 비과세, 초등 저학년 예체능 학원비, 대학생 교육비 소득요건 폐지, 자녀 수 연동 신용카드 등 소득공제 한도를 자동 계산하는 6시트 무료 키트입니다. 로그인·회원가입 없이 다운로드하세요.",
+      kitBtn: "무료 다운로드 받기 (.xlsx · 약 44KB)",
+      kitMeta: "매크로 없는 순수 .xlsx · 6시트 · 2026 귀속 기준",
+      kitNote: "※ 이 키트는 참고용 시뮬레이터이며 세무 자문이 아닙니다. 2027-01-01 이후 지급분부터 적용되는 월세 1,400만 원 확대는 반영하지 않았습니다(2026 귀속 부부 합산 연 1,000만 원 한도).",
+
       footerNote: "© 2026 divfire · 계산 결과는 입력한 가정에 따른 추정치이며, 투자 권유가 아닙니다.",
       footerFree: "무료 · 광고 없음 · 설치 없음",
       footerPickle: "이 계산기·콘텐츠를 함께 만드는 AI 비서 · 피클 시작하기 →",
@@ -552,6 +581,13 @@ window.DivfireCalc = (function () {
       promoTag: "NEW · FOR TEAMS",
       promoTitle: "EU AI Act + Korea AI Basic Act Compliance Kit",
       promoSub: "15 copy-paste templates · Excel checklist · $39 on Gumroad",
+      kitTag: "FREE · KOREA 2026",
+      kitTitle: "2026 Korea year-end tax free Excel kit (Korean)",
+      kitDesc: "Free 6-sheet Excel kit for the 2026 Korean year-end tax changes. Korean only.",
+      kitBtn: "Download (.xlsx · about 44KB)",
+      kitMeta: "Macro-free .xlsx · 6 sheets · 2026 tax year",
+      kitNote: "For reference only; not tax advice. Month 1,400만원 rent limit expansion (from 2027-01-01) is not applied.",
+
       footerNote: "© 2026 divfire · Estimates based on your assumptions. Not investment advice.",
       footerFree: "Free · No ads · No install",
       footerPickle: "Built & automated with Pickle AI · Try Pickle →",
@@ -1086,6 +1122,8 @@ window.DivfireCalc = (function () {
     document.title = lang === "kr"
       ? "divfire 계산기 — 은퇴자금 고갈 · 배당 눈덩이 · 하루 습관의 미래"
       : "divfire calculator — retirement depletion, dividend snowball, daily habits";
+    var fk = document.getElementById("free-kit");
+    if (fk) fk.style.display = (lang === "kr") ? "" : "none";
 
     ["ret", "div", "hab"].forEach(buildFields);
     document.getElementById("div-drip").checked = S("div").drip;
